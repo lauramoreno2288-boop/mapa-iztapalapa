@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa de Museos en Iztapalapa</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <style>
+        body { margin: 0; padding: 0; }
+        /* El mapa ocupará toda la pantalla disponible */
+        #map {
+            width: 100%;
+            height: 100vh;
+        }
+        /* Estilo simple para el título flotante */
+        .titulo-mapa {
+            position: absolute;
+            top: 10px;
+            left: 50px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="titulo-mapa">
+        <h2>Museos en Iztapalapa</h2>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+        // 1. Inicializar el mapa centrado en Iztapalapa
+        var map = L.map('map').setView([19.3500, -99.0600], 12);
+
+        // 2. Agregar el Mapa Base (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // --- 3. AGREGAR LOS 5 MARCADORES DE IZTAPALAPA ---
+
+        // Marcador 1: Museo Fuego Nuevo
+        L.marker([19.3480, -99.0911]).addTo(map)
+            .bindPopup('<b>Museo Fuego Nuevo</b><br>Cerro de la Estrella.');
+
+        // Marcador 2: Cabeza de Juárez
+        L.marker([19.3827, -99.0388]).addTo(map)
+            .bindPopup('<b>Museo Cabeza de Juárez</b><br>Monumento histórico.');
+
+        // Marcador 3: Museo Yancuic
+        L.marker([19.3467, -99.0655]).addTo(map)
+            .bindPopup('<b>Museo Yancuic</b><br>Nuevo museo infantil y juvenil.');
+
+        // Marcador 4: Exconvento de Culhuacán
+        L.marker([19.3400, -99.1075]).addTo(map)
+            .bindPopup('<b>Exconvento de Culhuacán</b><br>Arte religioso colonial.');
+
+        // Marcador 5: Museo San Miguel Teotongo
+        L.marker([19.3435, -98.9877]).addTo(map)
+            .bindPopup('<b>Museo San Miguel Teotongo</b><br>Memoria comunitaria.');
+
+
+        // --- 4. AGREGAR CAPA DE ALCALDÍAS (GEOJSON) ---
+        
+        // Estilo visual para las alcaldías (bordes azules)
+        var estiloAlcaldias = {
+            color: '#0033ff',
+            weight: 2,
+            opacity: 0.6,
+            fillOpacity: 0.1
+        };
+
+        // Crear la capa vacía primero
+        var capaAlcaldias = L.geoJSON(null, {
+            style: estiloAlcaldias,
+            onEachFeature: function(feature, layer) {
+                // Mostrar nombre si existe en el GeoJSON
+                if (feature.properties && feature.properties.NOMGEO) {
+                    layer.bindPopup("Alcaldía: " + feature.properties.NOMGEO);
+                }
+            }
+        });
+
+        // Cargar el archivo 'alcaldias.geojson'
+        fetch('alcaldias.geojson')
+            .then(response => response.json())
+            .then(data => {
+                capaAlcaldias.addData(data);
+            })
+            .catch(error => console.log('Error cargando el GeoJSON (¿Subiste el archivo?):', error));
+
+        // Agregar control de capas (para prender/apagar las alcaldías)
+        var overlayMaps = {
+            "Límites Alcaldías": capaAlcaldias
+        };
+        L.control.layers(null, overlayMaps).addTo(map);
+
+        // Agregar la capa al mapa por defecto
+        capaAlcaldias.addTo(map);
+
+    </script>
+</body>
+</html>
